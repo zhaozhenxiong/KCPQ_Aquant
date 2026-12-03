@@ -16,3 +16,12 @@ b277e53750c68d560f439389f5f3d8cae0665635:backend_api_python/app/routes/settings.
 10afffae3f8cf430a486f9d398d5c6f467c41cd2:mcp_server/README.md:generic-api-key:67
 10afffae3f8cf430a486f9d398d5c6f467c41cd2:mcp_server/README.md:generic-api-key:68
 681b23c09bf701936c0eb9496d1b393817f10e80:backend_api_python/tests/test_registration_rate_limit.py:generic-api-key:194
+9b5b05c1eb53e63580bc3648622f08f182989804:QuantDinger-Vue/.sonarcloud.properties:generic-api-key:3
+9b5b05c1eb53e63580bc3648622f08f182989804:QuantDinger-Vue/src/locales/copilot-overrides.js:generic-api-key:274
+9b5b05c1eb53e63580bc3648622f08f182989804:QuantDinger-Vue/src/mock/services/auth.js:generic-api-key:29
+9b5b05c1eb53e63580bc3648622f08f182989804:QuantDinger-Vue/src/store/modules/policy.js:generic-api-key:26
+9b5b05c1eb53e63580bc3648622f08f182989804:backend_api_python/app/routes/settings.py:generic-api-key:1741
+9b5b05c1eb53e63580bc3648622f08f182989804:backend_api_python/app/routes/settings.py:generic-api-key:1749
+9b5b05c1eb53e63580bc3648622f08f182989804:backend_api_python/app/routes/settings.py:generic-api-key:1793
+9b5b05c1eb53e63580bc3648622f08f182989804:backend_api_python/tests/test_registration_rate_limit.py:generic-api-key:199
+9b5b05c1eb53e63580bc3648622f08f182989804:mcp_server/README.md:generic-api-key:75
