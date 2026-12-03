@@ -14,7 +14,7 @@ name: Publish backend image to GHCR
 # keeps the GitHub-hosted runner off the Aliyun mirror detour.
 #
 # First-time setup: after the first successful run, visit
-#   https://github.com/orgs/<owner>/packages/container/quantdinger-backend/settings
+#   https://github.com/users/<owner>/packages/container/kcpq-backend/settings
 # and set package visibility to public if anonymous `docker pull` is desired.
 
 on:
@@ -33,12 +33,14 @@ permissions:
   contents: read
 
 env:
-  IMAGE_NAME: ghcr.io/openbyteinc/quantdinger-backend
+  IMAGE_REPOSITORY: kcpq-backend
 
 jobs:
   backend:
     name: Build & push backend image
     runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.image.outputs.name }}
     permissions:
       contents: read
       packages: write
@@ -60,11 +62,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Normalize GHCR image name
+        id: image
+        shell: bash
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${IMAGE_REPOSITORY}" >> "$GITHUB_OUTPUT"
+
       - name: Extract image metadata
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
         with:
-          images: ${{ env.IMAGE_NAME }}
+          images: ${{ steps.image.outputs.name }}
           tags: |
             type=ref,event=tag
             type=semver,pattern={{version}}
@@ -111,6 +118,7 @@ jobs:
       - name: Sign backend image
         env:
           IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+          IMAGE_NAME: ${{ steps.image.outputs.name }}
         run: >-
           cosign sign --yes
           "${IMAGE_NAME}@${IMAGE_DIGEST}"
@@ -134,7 +142,7 @@ jobs:
             **Docker image (multi-arch, amd64 + arm64):**
 
             ```bash
-            docker pull ${{ env.IMAGE_NAME }}:${{ github.ref_name }}
+            docker pull ${{ needs.backend.outputs.image }}:${{ github.ref_name }}
             ```
 
             Pin in `docker-compose.ghcr.yml` via `IMAGE_TAG=${{ github.ref_name }}` in a project-root `.env`.
@@ -143,9 +151,9 @@ jobs:
 
             ```bash
             cosign verify \
-              --certificate-identity-regexp '^https://github.com/OpenByteInc/QuantDinger/.github/workflows/docker-publish.yml@refs/tags/v.*$' \
+              --certificate-identity-regexp '^https://github\.com/${{ github.repository }}/\.github/workflows/docker-publish\.yml@refs/tags/v.*$' \
               --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
-              ${{ env.IMAGE_NAME }}:${{ github.ref_name }}
+              ${{ needs.backend.outputs.image }}:${{ github.ref_name }}
             ```
 
             ---

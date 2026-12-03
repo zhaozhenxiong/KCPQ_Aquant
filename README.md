@@ -64,6 +64,7 @@ A rollout profile-routing pause, maintenance-wakeup backlog and **1,818 historic
 - Trading-worker-owned intraday schedules on closed daily data, with persisted strategy state and purchase-date recovery.
 - Local auto-login that still issues real JWTs and enforces database roles, loopback/proxy checks, and endpoint permissions.
 - Independent local Compose names and volumes so KCPQ does not reuse the original QuantDinger containers or data.
+- Version-tag releases publish a signed multi-architecture backend image at `ghcr.io/zhaozhenxiong/kcpq-backend`, which is the default backend in `docker-compose.ghcr.yml`. The frontend and mobile defaults in that file remain upstream QuantDinger images; the root release workflow does not publish KCPQ replacements for them.
 - A desktop local-data administration page with English and Chinese text.
 - Desktop and mobile defaults for `CNStock`, `600519.SH`, daily bars and CNY spot context, plus US-equity watchlists, charts and research. AI Research filters restored watchlist entries to the enabled CN/US markets.
 

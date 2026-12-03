@@ -62,6 +62,8 @@ Use Compose v2 commands: `docker compose ...`.
 
 Use this mode for normal cloud deployment. It pulls backend, web frontend, and mobile H5 images from GHCR. No local Python or Node build is required.
 
+KCPQ version tags publish the backend as `ghcr.io/zhaozhenxiong/kcpq-backend`. The frontend and mobile defaults in `docker-compose.ghcr.yml` still use upstream QuantDinger images; the root KCPQ release workflow does not publish replacements for them.
+
 The one-command installer is recommended. It creates the installation
 directory, generates random local credentials, asks for the initial
 administrator, and starts the services:
@@ -497,7 +499,7 @@ docker compose -f docker-compose.ghcr.yml pull
 If GHCR images fail:
 
 ```bash
-docker pull ghcr.io/openbyteinc/quantdinger-backend:latest
+docker pull ghcr.io/zhaozhenxiong/kcpq-backend:latest
 docker pull ghcr.io/openbyteinc/quantdinger-frontend:latest
 docker pull ghcr.io/openbyteinc/quantdinger-mobile:latest
 ```

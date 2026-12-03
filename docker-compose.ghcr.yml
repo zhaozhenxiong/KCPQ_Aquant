@@ -21,7 +21,7 @@
 #   IMAGE_TAG       - unified tag for backend AND frontend  (optional; see per-side defaults below)
 #   BACKEND_TAG     - per-side override: pins backend only  (default: $IMAGE_TAG)
 #   FRONTEND_TAG    - per-side override: pins frontend only (default: $IMAGE_TAG)
-#   BACKEND_IMAGE   - backend image path  (default: ghcr.io/openbyteinc/quantdinger-backend)
+#   BACKEND_IMAGE   - backend image path  (default: ghcr.io/zhaozhenxiong/kcpq-backend)
 #   FRONTEND_IMAGE  - frontend image path (default: ghcr.io/openbyteinc/quantdinger-frontend)
 #   MOBILE_IMAGE    - mobile H5 image path (default: ghcr.io/openbyteinc/quantdinger-mobile)
 #   IMAGE_PREFIX    - postgres/redis registry prefix (e.g. docker.m.daocloud.io/library/)
@@ -47,7 +47,7 @@ x-backend-runtime: &backend-runtime
 
 services:
   env-sync:
-    image: ${BACKEND_IMAGE:-ghcr.io/openbyteinc/quantdinger-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
+    image: ${BACKEND_IMAGE:-ghcr.io/zhaozhenxiong/kcpq-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
     pull_policy: always
     container_name: quantdinger-env-sync
     restart: "no"
@@ -163,7 +163,7 @@ services:
 
   kafka-init:
     <<: *backend-runtime
-    image: ${BACKEND_IMAGE:-ghcr.io/openbyteinc/quantdinger-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
+    image: ${BACKEND_IMAGE:-ghcr.io/zhaozhenxiong/kcpq-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
     pull_policy: always
     container_name: quantdinger-kafka-init
     restart: "no"
@@ -187,7 +187,7 @@ services:
 
   migration:
     <<: *backend-runtime
-    image: ${BACKEND_IMAGE:-ghcr.io/openbyteinc/quantdinger-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
+    image: ${BACKEND_IMAGE:-ghcr.io/zhaozhenxiong/kcpq-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
     pull_policy: always
     container_name: quantdinger-migration
     restart: "no"
@@ -211,7 +211,7 @@ services:
   backend:
     <<: *backend-runtime
     # Tag resolution: BACKEND_TAG > IMAGE_TAG > latest. See header comment.
-    image: ${BACKEND_IMAGE:-ghcr.io/openbyteinc/quantdinger-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
+    image: ${BACKEND_IMAGE:-ghcr.io/zhaozhenxiong/kcpq-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
     pull_policy: always
     container_name: quantdinger-backend
     restart: unless-stopped
@@ -293,7 +293,7 @@ services:
 
   trading-worker:
     <<: *backend-runtime
-    image: ${BACKEND_IMAGE:-ghcr.io/openbyteinc/quantdinger-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
+    image: ${BACKEND_IMAGE:-ghcr.io/zhaozhenxiong/kcpq-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
     pull_policy: always
     restart: unless-stopped
     deploy:
@@ -337,7 +337,7 @@ services:
 
   kafka-audit-worker:
     <<: *backend-runtime
-    image: ${BACKEND_IMAGE:-ghcr.io/openbyteinc/quantdinger-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
+    image: ${BACKEND_IMAGE:-ghcr.io/zhaozhenxiong/kcpq-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
     pull_policy: always
     container_name: quantdinger-kafka-audit-worker
     restart: unless-stopped
@@ -376,7 +376,7 @@ services:
 
   strategy-dispatcher-worker:
     <<: *backend-runtime
-    image: ${BACKEND_IMAGE:-ghcr.io/openbyteinc/quantdinger-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
+    image: ${BACKEND_IMAGE:-ghcr.io/zhaozhenxiong/kcpq-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
     pull_policy: always
     restart: unless-stopped
     deploy:
@@ -415,7 +415,7 @@ services:
 
   strategy-evaluator-worker:
     <<: *backend-runtime
-    image: ${BACKEND_IMAGE:-ghcr.io/openbyteinc/quantdinger-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
+    image: ${BACKEND_IMAGE:-ghcr.io/zhaozhenxiong/kcpq-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
     pull_policy: always
     restart: unless-stopped
     deploy:
@@ -454,7 +454,7 @@ services:
 
   scheduler-worker:
     <<: *backend-runtime
-    image: ${BACKEND_IMAGE:-ghcr.io/openbyteinc/quantdinger-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
+    image: ${BACKEND_IMAGE:-ghcr.io/zhaozhenxiong/kcpq-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
     pull_policy: always
     container_name: quantdinger-scheduler-worker
     restart: unless-stopped
@@ -494,7 +494,7 @@ services:
 
   celery-worker:
     <<: *backend-runtime
-    image: ${BACKEND_IMAGE:-ghcr.io/openbyteinc/quantdinger-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
+    image: ${BACKEND_IMAGE:-ghcr.io/zhaozhenxiong/kcpq-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
     pull_policy: always
     container_name: quantdinger-celery-worker
     restart: unless-stopped
@@ -539,7 +539,7 @@ services:
 
   celery-backtest-worker:
     <<: *backend-runtime
-    image: ${BACKEND_IMAGE:-ghcr.io/openbyteinc/quantdinger-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
+    image: ${BACKEND_IMAGE:-ghcr.io/zhaozhenxiong/kcpq-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
     pull_policy: always
     container_name: quantdinger-celery-backtest-worker
     restart: unless-stopped
@@ -593,7 +593,7 @@ services:
 
   celery-beat:
     <<: *backend-runtime
-    image: ${BACKEND_IMAGE:-ghcr.io/openbyteinc/quantdinger-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
+    image: ${BACKEND_IMAGE:-ghcr.io/zhaozhenxiong/kcpq-backend}:${BACKEND_TAG:-${IMAGE_TAG:-latest}}
     pull_policy: always
     container_name: quantdinger-celery-beat
     restart: unless-stopped

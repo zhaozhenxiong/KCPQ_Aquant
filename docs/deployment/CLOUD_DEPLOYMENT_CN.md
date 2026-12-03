@@ -61,6 +61,8 @@ docker compose version
 
 普通云服务器部署建议使用这个模式。后端、Web 前端、移动 H5 都从 GHCR 拉取镜像，不需要在服务器上本地构建 Python 或 Node 项目。
 
+KCPQ 版本标签发布的后端镜像为 `ghcr.io/zhaozhenxiong/kcpq-backend`。`docker-compose.ghcr.yml` 中的前端和移动端默认值仍使用上游 QuantDinger 镜像，KCPQ 根发布工作流尚未发布对应的替代镜像。
+
 推荐直接使用一键安装程序。它会创建安装目录、生成随机本地凭据、要求设置初始管理员，
 并启动服务：
 
@@ -478,7 +480,7 @@ docker compose -f docker-compose.ghcr.yml pull
 如果 GHCR 镜像拉取失败：
 
 ```bash
-docker pull ghcr.io/openbyteinc/quantdinger-backend:latest
+docker pull ghcr.io/zhaozhenxiong/kcpq-backend:latest
 docker pull ghcr.io/openbyteinc/quantdinger-frontend:latest
 docker pull ghcr.io/openbyteinc/quantdinger-mobile:latest
 ```
