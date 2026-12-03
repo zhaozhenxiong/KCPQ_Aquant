@@ -51,7 +51,11 @@ const mojibakePatterns = [
   /\uFFFD/u,
   /[\uE000-\uF8FF]/u,
   /(?:\u00C3[\u0080-\u00BF]|\u00C2[\u0080-\u00BF]|\u00E2[\u0080-\u00BF]{1,2})/u,
-  /(?:锟斤拷|鐠\?|銆|鈥|馃|鍐呯殑|鎵€鏈|澶村儚|閾炬帴|鍥炬爣|鏍峰紡)/u
+  new RegExp([
+    [0x951f, 0x65a4, 0x62f7], [0x9420, 0x3f], [0x9286], [0x9225], [0x9983],
+    [0x9350, 0x546f, 0x6b91], [0x93b5, 0x20ac, 0x93c8], [0x6fb6, 0x6751, 0x511a],
+    [0x95be, 0x70ac, 0x5e34], [0x9365, 0x70ac, 0x7223], [0x93cd, 0x5cf0, 0x7d21]
+  ].map(points => String.fromCodePoint(...points)).join('|'), 'u')
 ]
 
 function shouldScan(filePath) {

@@ -2,7 +2,7 @@
   <a href="https://github.com/OpenByteInc/QuantDinger">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/logo-dark.png">
-      <img src="docs/screenshots/logo.png" alt="Логотип QuantDinger" width="420">
+      <img src="QuantDinger-Vue/src/assets/logo.png" alt="Логотип QuantDinger" width="420">
     </picture>
   </a>
 

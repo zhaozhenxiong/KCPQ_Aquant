@@ -66,6 +66,8 @@ For source builds, reverse proxies, HTTPS, upgrades, and proxy settings, use the
 
 ## System map
 
+![QuantDinger v5 runtime architecture](screenshots/architecture-v5.svg)
+
 The v5 runtime separates long-lived ownership from request handling:
 
 | Process | Responsibility |

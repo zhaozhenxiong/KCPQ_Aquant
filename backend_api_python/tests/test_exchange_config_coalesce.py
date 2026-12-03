@@ -44,19 +44,19 @@ def test_live_strategy_validates_after_trading_config_coalesce():
     cfg = coalesce_exchange_config_from_payload(
         {
             "execution_mode": "live",
-            "market_category": "Crypto",
+            "market_category": "USStock",
             "strategy_type": "StrategyV2",
             "trading_config": {
-                "exchange_id": "binance",
-                "market_type": "swap",
-                "trade_direction": "both",
+                "exchange_id": "alpaca",
+                "market_type": "spot",
+                "trade_direction": "long",
             },
         }
     )
     validate_strategy_config(
         exchange_id=cfg.get("exchange_id"),
-        market_category="Crypto",
-        market_type="swap",
-        trade_direction="both",
+        market_category="USStock",
+        market_type="spot",
+        trade_direction="long",
         require_exchange=True,
     )

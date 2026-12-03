@@ -145,7 +145,9 @@ test('indicator refreshes are deduplicated while chart-managed indicators advanc
 
 test('measure overlay separates bar count and duration without mojibake', () => {
   assert.match(klineChartSource, /metaText \+= ` · \$\{timeSpan\}`/)
-  assert.doesNotMatch(klineChartSource, /鐠\?|锟斤拷|\uFFFD/u)
+  for (const codePoints of [[0x9420, 0x3f], [0x951f, 0x65a4, 0x62f7], [0xfffd]]) {
+    assert.ok(!klineChartSource.includes(String.fromCodePoint(...codePoints)))
+  }
 })
 
 test('indicator conversion route opens before strategy route initialization can replace it', () => {

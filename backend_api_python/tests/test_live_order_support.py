@@ -436,18 +436,18 @@ def test_wait_live_order_fill_rejects_unknown_client():
         raise AssertionError("expected LiveTradingError")
 
 
-def test_build_live_order_context_normalizes_and_validates():
+def test_build_live_order_context_validates_supported_us_equity():
     ctx = build_live_order_context(
         order_id=99,
-        order_row={"strategy_id": 12, "symbol": "BTC/USDT", "signal_type": "open_long", "market_type": "futures", "execution_mode": "live"},
-        payload={"amount": 0.01},
+        order_row={"strategy_id": 12, "symbol": "AAPL", "signal_type": "open_long", "market_type": "spot", "execution_mode": "live"},
+        payload={"amount": 1},
         load_strategy_configs=lambda strategy_id: {
             "execution_mode": "live",
             "user_id": 7,
-            "market_category": "Crypto",
-            "market_type": "futures",
+            "market_category": "USStock",
+            "market_type": "spot",
             "trading_config": {"trade_direction": "long", "bot_type": "trend"},
-            "exchange_config": {"exchange_id": "binance"},
+            "exchange_config": {"exchange_id": "alpaca"},
         },
         resolve_exchange_config=lambda cfg, user_id: dict(cfg, credential_user_id=user_id),
         safe_exchange_config_for_log=lambda cfg: {"exchange_id": cfg.get("exchange_id")},
@@ -455,31 +455,31 @@ def test_build_live_order_context_normalizes_and_validates():
 
     assert ctx.strategy_id == 12
     assert ctx.strategy_user_id == 7
-    assert ctx.exchange_id == "binance"
-    assert ctx.market_type == "swap"
-    assert ctx.safe_exchange_config == {"exchange_id": "binance"}
+    assert ctx.exchange_id == "alpaca"
+    assert ctx.market_type == "spot"
+    assert ctx.safe_exchange_config == {"exchange_id": "alpaca"}
 
 
-def test_build_live_order_context_injects_immutable_reality_api_family():
+def test_build_live_order_context_injects_immutable_equity_contract():
     ctx = build_live_order_context(
         order_id=99,
-        order_row={"strategy_id": 12, "symbol": "RAAPL/USDT", "signal_type": "open_long", "execution_mode": "live"},
-        payload={"amount": 50},
+        order_row={"strategy_id": 12, "symbol": "AAPL", "signal_type": "open_long", "execution_mode": "live"},
+        payload={"amount": 1},
         load_strategy_configs=lambda strategy_id: {
             "execution_mode": "live",
             "user_id": 7,
-            "market_category": "Crypto",
+            "market_category": "USStock",
             "market_type": "spot",
             "status": "running",
             "trading_config": {"instrument_products": [{
-                "symbol": "RAAPL/USDT",
-                "exchange_id": "bitget",
+                "symbol": "AAPL",
+                "exchange_id": "alpaca",
                 "market_type": "spot",
-                "instrument_id": "RAAPLUSDT",
-                "product_type": "tokenized_equity",
-                "api_family": "reality",
+                "instrument_id": "AAPL",
+                "product_type": "direct_equity",
+                "api_family": "stock",
             }]},
-            "exchange_config": {"exchange_id": "bitget"},
+            "exchange_config": {"exchange_id": "alpaca"},
         },
         resolve_exchange_config=lambda cfg, user_id: dict(cfg, api_key="secret"),
         safe_exchange_config_for_log=lambda cfg: {
@@ -488,31 +488,31 @@ def test_build_live_order_context_injects_immutable_reality_api_family():
         },
     )
 
-    assert ctx.exchange_config["api_family"] == "reality"
-    assert ctx.exchange_config["instrument_id"] == "RAAPLUSDT"
-    assert ctx.safe_exchange_config == {"exchange_id": "bitget", "api_family": "reality"}
+    assert ctx.exchange_config["api_family"] == "stock"
+    assert ctx.exchange_config["instrument_id"] == "AAPL"
+    assert ctx.safe_exchange_config == {"exchange_id": "alpaca", "api_family": "stock"}
 
 
 def test_build_live_order_context_rejects_product_contract_mismatch():
     with pytest.raises(LiveOrderRejected, match="strategyV2.instrumentProductContractMismatch"):
         build_live_order_context(
             order_id=99,
-            order_row={"strategy_id": 12, "symbol": "RNVD/USDT", "signal_type": "open_long", "execution_mode": "live"},
-            payload={"amount": 50},
+            order_row={"strategy_id": 12, "symbol": "AAPL", "signal_type": "open_long", "execution_mode": "live"},
+            payload={"amount": 1},
             load_strategy_configs=lambda strategy_id: {
                 "execution_mode": "live",
                 "user_id": 7,
-                "market_category": "Crypto",
+                "market_category": "USStock",
                 "market_type": "spot",
                 "status": "running",
                 "trading_config": {"instrument_products": [{
-                    "symbol": "RAAPL/USDT",
-                    "exchange_id": "bitget",
+                    "symbol": "MSFT",
+                    "exchange_id": "alpaca",
                     "market_type": "spot",
-                    "product_type": "tokenized_equity",
-                    "api_family": "reality",
+                    "product_type": "direct_equity",
+                    "api_family": "stock",
                 }]},
-                "exchange_config": {"exchange_id": "bitget"},
+                "exchange_config": {"exchange_id": "alpaca"},
             },
             resolve_exchange_config=lambda cfg, user_id: cfg,
             safe_exchange_config_for_log=lambda cfg: cfg,
@@ -560,15 +560,15 @@ def test_build_live_order_context_rejects_entry_after_strategy_stops():
 def test_build_live_order_context_allows_close_after_strategy_stops():
     ctx = build_live_order_context(
         order_id=1,
-        order_row={"strategy_id": 9, "symbol": "SOL/USDT", "signal_type": "close_long", "execution_mode": "live"},
+        order_row={"strategy_id": 9, "symbol": "AAPL", "signal_type": "close_long", "execution_mode": "live"},
         payload={},
         load_strategy_configs=lambda strategy_id: {
             "execution_mode": "live",
             "user_id": 7,
             "status": "stopped",
-            "market_category": "Crypto",
-            "market_type": "swap",
-            "exchange_config": {"exchange_id": "binance"},
+            "market_category": "USStock",
+            "market_type": "spot",
+            "exchange_config": {"exchange_id": "alpaca"},
             "trading_config": {},
         },
         resolve_exchange_config=lambda cfg, user_id: cfg,

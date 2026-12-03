@@ -160,7 +160,9 @@ test('reviewed values reject known machine-translation corruption markers', () =
     .filter(Boolean))
   const reviewedText = values.join('\n')
 
-  assert.doesNotMatch(reviewedText, /[▁�]/u)
+  for (const codePoint of [0x2581, 0xfffd]) {
+    assert.ok(!reviewedText.includes(String.fromCodePoint(codePoint)))
+  }
   assert.doesNotMatch(reviewedText, /胡說|小熊|뚱\s*베어|งุ่มง่าม|Je ne sais/iu)
 })
 

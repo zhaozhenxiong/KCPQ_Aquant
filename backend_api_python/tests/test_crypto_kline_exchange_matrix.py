@@ -302,26 +302,17 @@ def test_public_ticker_reuses_kline_promoted_provider(monkeypatch):
     assert primary_calls == []
 
 
-def test_backtest_swap_source_allows_public_failover_but_live_source_stays_scoped(monkeypatch):
-    public_source = object()
-    live_source = object()
-    monkeypatch.setattr(
-        CryptoDataSource,
-        "for_public_market",
-        classmethod(lambda _cls, market_type: public_source),
-    )
-    monkeypatch.setattr(
-        CryptoDataSource,
-        "for_exchange",
-        classmethod(lambda _cls, exchange_id, market_type: live_source),
-    )
+def test_factory_rejects_retired_crypto_source_resolution():
+    from app.data_sources.errors import UnsupportedMarketError
 
-    assert DataSourceFactory._resolve_source("Crypto", market_type="swap") is public_source
-    assert DataSourceFactory._resolve_source(
-        "Crypto",
-        exchange_id="gate",
-        market_type="swap",
-    ) is live_source
+    with pytest.raises(UnsupportedMarketError):
+        DataSourceFactory._resolve_source("Crypto", market_type="swap")
+    with pytest.raises(UnsupportedMarketError):
+        DataSourceFactory._resolve_source(
+            "Crypto",
+            exchange_id="gate",
+            market_type="swap",
+        )
 
 
 def test_scoped_crypto_kline_does_not_cross_exchange(monkeypatch):

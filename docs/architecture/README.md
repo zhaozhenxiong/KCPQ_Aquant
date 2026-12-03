@@ -40,6 +40,7 @@ reliability requirements.
 
 | Task | Document |
 | --- | --- |
+| Review KCPQ A-share implementation status and acceptance limits | [KCPQ A-share implementation record](KCPQ_A_SHARE_PLAN.md) |
 | Understand package and process ownership | [Backend architecture](ARCHITECTURE.md) |
 | Preserve dependency direction | [Module boundaries](MODULE_BOUNDARIES.md) |
 | Change concurrent or durable work | [Concurrency model](CONCURRENCY_MODEL.md) |

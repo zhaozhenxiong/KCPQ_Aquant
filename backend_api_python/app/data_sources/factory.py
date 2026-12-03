@@ -7,7 +7,7 @@ import threading
 import time
 from typing import Dict, List, Any, Optional
 
-from app.data_sources.base import BaseDataSource
+from app.data_sources.base import BaseDataSource, filter_closed_klines
 from app.data_sources.errors import (
     MarketDataFailure,
     UnsupportedMarketError,
@@ -205,8 +205,11 @@ class DataSourceFactory:
             klines = source.get_kline(symbol, timeframe, limit, before_time, after_time)
 
             if closed_only:
-                from app.services.market_schedule import filter_closed_equity_klines
-                klines = filter_closed_equity_klines(klines, timeframe, m)
+                if m in cls._CANONICAL_MARKETS:
+                    from app.services.market_schedule import filter_closed_equity_klines
+                    klines = filter_closed_equity_klines(klines, timeframe, m)
+                else:
+                    klines = filter_closed_klines(klines, timeframe)
 
             klines.sort(key=lambda x: x['time'])
             failure = None

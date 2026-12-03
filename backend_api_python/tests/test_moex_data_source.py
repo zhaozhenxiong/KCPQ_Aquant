@@ -23,12 +23,11 @@ def _candle_payload(rows):
     }
 
 
-def test_factory_recognizes_moex():
-    assert DataSourceFactory.normalize_market("moex") == "MOEX"
-    assert DataSourceFactory.normalize_market("MOEX") == "MOEX"
-    assert DataSourceFactory.normalize_market("RuStocks") == "MOEX"
-    src = DataSourceFactory.get_source("MOEX")
-    assert isinstance(src, MOEXDataSource)
+def test_factory_rejects_retired_moex_source():
+    from app.data_sources.errors import UnsupportedMarketError
+
+    with pytest.raises(UnsupportedMarketError):
+        DataSourceFactory.get_source("MOEX")
 
 
 def test_normalize_symbol_strips_suffixes():

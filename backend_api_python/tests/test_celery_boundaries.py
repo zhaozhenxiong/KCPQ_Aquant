@@ -18,8 +18,11 @@ def test_celery_beat_owns_periodic_maintenance():
     schedule = celery_app.conf.beat_schedule
     assert schedule["reflection-cycle"]["task"] == "quantdinger.tasks.reflection"
     assert schedule["ai-calibration-cycle"]["task"] == "quantdinger.tasks.ai_calibration"
-    assert schedule["market-catalog-sync"]["task"] == "quantdinger.tasks.market_catalog_sync"
-    assert schedule["market-catalog-sync"]["schedule"] == 86400
+    assert schedule["runtime-market-data"]["task"] == "quantdinger.tasks.runtime_market_sync"
+    assert schedule["runtime-market-data"]["schedule"] == 60.0
+    assert schedule["cn-reference"]["task"] == "quantdinger.tasks.cn_reference_tick"
+    assert schedule["cn-market-import"]["task"] == "quantdinger.tasks.cn_market_import_tick"
+    assert "market-catalog-sync" not in schedule
 
 
 def test_fast_analysis_dispatches_to_celery(monkeypatch):

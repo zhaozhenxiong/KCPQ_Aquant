@@ -95,20 +95,20 @@ def test_alpaca_strict_reads_propagate_failure_and_keep_legacy_default(method):
 def test_agent_quote_uses_ticker_service_and_labels_daily_fallback(app, monkeypatch, source, kind):
     service = SimpleNamespace(get_realtime_price=Mock(return_value={"price": 72.5, "source": source, "timestamp": 1234}))
     monkeypatch.setattr(markets, "_kline_service", service)
-    with app.test_request_context("/price?market=Futures&symbol=CL"):
+    with app.test_request_context("/price?market=USStock&symbol=AAPL"):
         g.agent_token = {"markets": "*", "instruments": "*"}
         response, status = markets.price.__wrapped__()
         assert status == 200
         result = response.get_json()["data"]
     assert result["price"] == 72.5 and result["quote_type"] == kind
     assert result["timestamp"] == 1234
-    service.get_realtime_price.assert_called_once_with(market="Futures", symbol="CL")
+    service.get_realtime_price.assert_called_once_with(market="USStock", symbol="AAPL")
 
 
 @pytest.mark.parametrize("value", [None, 0, -1, float("nan"), float("inf")])
 def test_agent_quote_unavailable_is_retriable_error(app, monkeypatch, value):
     monkeypatch.setattr(markets._kline_service, "get_realtime_price", lambda **kw: {"price": value})
-    with app.test_request_context("/price?market=Futures&symbol=CL"):
+    with app.test_request_context("/price?market=USStock&symbol=AAPL"):
         g.agent_token = {"markets": "*", "instruments": "*"}
         response, status = markets.price.__wrapped__()
     assert status == 503
@@ -118,8 +118,8 @@ def test_agent_quote_unavailable_is_retriable_error(app, monkeypatch, value):
 def test_agent_quote_keeps_instrument_restrictions(app, monkeypatch):
     fetch = Mock()
     monkeypatch.setattr(markets._kline_service, "get_realtime_price", fetch)
-    with app.test_request_context("/price?market=Futures&symbol=CL"):
-        g.agent_token = {"markets": "*", "instruments": "GC"}
+    with app.test_request_context("/price?market=USStock&symbol=AAPL"):
+        g.agent_token = {"markets": "*", "instruments": "MSFT"}
         _, status = markets.price.__wrapped__()
     assert status == 403
     fetch.assert_not_called()

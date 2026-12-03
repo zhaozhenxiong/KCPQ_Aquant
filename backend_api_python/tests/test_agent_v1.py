@@ -111,8 +111,7 @@ def test_scope_mismatch_returns_403(client, monkeypatch):
 
 def test_a_share_profile_rejects_non_cn_market_with_wildcard_token(client, monkeypatch):
     agent_auth._schema_ready = True
-    monkeypatch.setenv("KCPQ_A_SHARE_ONLY", "true")
-    monkeypatch.delenv("ENABLED_MARKETS", raising=False)
+    monkeypatch.setenv("ENABLED_MARKETS", "CNStock")
     monkeypatch.setattr(agent_auth, "_lookup_token", lambda raw: _fake_token_row(scopes="R"))
     monkeypatch.setattr(agent_auth, "_touch_token_last_used", lambda *_: None)
     monkeypatch.setattr(agent_auth, "_audit", lambda *a, **kw: None)

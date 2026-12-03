@@ -8,7 +8,7 @@ This is the canonical instruction file for coding agents working in this reposit
 - `mcp_server/`: the tenant-scoped MCP client/server package backed by KCPQ APIs.
 - `QuantDinger-Vue/`: Vue 2 desktop source, local-data administration UI, and frontend tests; the directory name is retained for compatibility with existing build paths.
 - `QuantDinger-Mobile/`: Vue 3/Capacitor mobile source.
-- `docs/`: product, architecture, deployment, API, Agent Gateway, and trading documentation. KCPQ-specific implementation status belongs in the root README and `docs/KCPQ_A_SHARE_PLAN.md`; inherited examples are not proof of A-share support.
+- `docs/`: product, architecture, deployment, API, Agent Gateway, and trading documentation. KCPQ-specific implementation status belongs in the root README and `docs/architecture/KCPQ_A_SHARE_PLAN.md`; inherited examples are not proof of A-share support.
 - `docker-compose*.yml` and `scripts/`: deployment topology and lifecycle tooling. The local overlay uses independent KCPQ names, volumes, and host ports.
 
 ## Read by task

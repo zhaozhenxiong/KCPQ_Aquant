@@ -25,15 +25,14 @@ def test_manual_universe_members_are_canonical_and_deduplicated():
     assert all(item["market_type"] == "spot" for item in members)
 
 
-def test_crypto_member_uses_canonical_market_context():
-    member = normalize_members(
-        [{"symbol": "btc/usdt:usdt", "exchange_id": "okex", "market_type": "perp"}],
-        default_market="Crypto",
-    )[0]
+def test_retired_crypto_member_is_rejected_before_symbol_normalization():
+    with pytest.raises(UniverseError) as caught:
+        normalize_members(
+            [{"symbol": "btc/usdt:usdt", "exchange_id": "okex", "market_type": "perp"}],
+            default_market="Crypto",
+        )
 
-    assert member["symbol"] == "BTC/USDT"
-    assert member["exchange_id"] == "okx"
-    assert member["market_type"] == "swap"
+    assert caught.value.code == "universe.invalidMarket"
 
 
 def test_member_hash_is_stable_across_input_order_and_display_name_changes():

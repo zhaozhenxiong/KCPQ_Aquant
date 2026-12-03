@@ -466,8 +466,11 @@ export default {
         .replace(/\bbearish\b/gi, this.enumLabel('bearish'))
         .replace(/\bbullish\b/gi, this.enumLabel('bullish'))
         .replace(/\bGreed\b/g, this.enumLabel('greed'))
-        .replace(/â€”|â€“/g, '—')
-        .replace(/ï¿½|�/g, '')
+        .split(String.fromCodePoint(0xe2, 0x20ac, 0x201d)).join('—')
+        .split(String.fromCodePoint(0xe2, 0x20ac, 0x2013)).join('–')
+        .split(String.fromCodePoint(0xe2, 0x20ac, 0x201c)).join('“')
+        .split(String.fromCodePoint(0xef, 0xbf, 0xbd)).join('')
+        .split(String.fromCodePoint(0xfffd)).join('')
     },
     scenarioText(scenario) {
       const direct = scenario?.trigger || (Array.isArray(scenario?.triggers) ? scenario.triggers.join('; ') : '') || scenario?.thesis

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Fail when tracked text files contain common mojibake markers.
+"""Fail when tracked text files contain precise mojibake sequences.
 
-These markers usually mean UTF-8 text was decoded as GBK/CP936 or Windows-1252
-and then saved back to the repository. The check is intentionally conservative:
-it scans tracked files only and skips binary/generated file extensions.
+The check scans tracked files only and skips binary/generated file extensions.
+Single characters that are valid in Traditional Chinese, Vietnamese, French, or
+other supported locales are deliberately not treated as corruption evidence.
 """
 
 from __future__ import annotations
@@ -32,29 +32,33 @@ SKIP_SUFFIXES = {
     ".zip",
 }
 
+
+def _characters(*code_points: int) -> str:
+    return "".join(chr(code_point) for code_point in code_points)
+
+
 MOJIBAKE_MARKERS = {
-    "\u040e\u0404": "UTF-8 punctuation decoded through the wrong legacy code page",
-    "\u0432\u2013": "UTF-8 symbol decoded through the wrong legacy code page",
-    "\u9225": "UTF-8 punctuation decoded as GBK/CP936, e.g. em dash or curly quote",
-    "\u922b": "UTF-8 arrow decoded as GBK/CP936",
-    "\u9239": "UTF-8 box-drawing character decoded as GBK/CP936",
-    "\u923b": "UTF-8 symbol decoded as GBK/CP936",
-    "\u951f": "UTF-8 decoded through the wrong Chinese code page",
-    "\u95b0": "Chinese text decoded through the wrong UTF-8/GBK path",
-    "\u93c8": "Chinese text decoded through the wrong UTF-8/GBK path",
-    "\u675e": "Chinese text decoded through the wrong UTF-8/GBK path",
-    "\u947e": "Chinese text decoded through the wrong UTF-8/GBK path",
-    "\u5a13": "Chinese text decoded through the wrong UTF-8/GBK path",
-    "\ufffd": "Unicode replacement character",
-    "\u00ef\u00bf\u00bd": "UTF-8 bytes for replacement character decoded as Latin-1",
-    "\u00c3": "Likely UTF-8 decoded as Windows-1252/Latin-1",
-    "\u00c2": "Likely UTF-8 decoded as Windows-1252/Latin-1",
+    _characters(0x040E, 0x0404): "UTF-8 punctuation decoded through the wrong legacy code page",
+    _characters(0x0432, 0x2013): "UTF-8 symbol decoded through the wrong legacy code page",
+    _characters(0x951F, 0x65A4, 0x62F7): "UTF-8 decoded repeatedly through GBK/CP936",
+    _characters(0xFFFD): "Unicode replacement character",
+    _characters(0x00EF, 0x00BF, 0x00BD): "UTF-8 replacement character decoded as Latin-1",
+    _characters(0x00E2, 0x20AC, 0x201C): "UTF-8 left double quote decoded as Windows-1252",
+    _characters(0x00E2, 0x20AC, 0x201D): "UTF-8 em dash decoded as Windows-1252",
+    _characters(0x00E2, 0x20AC, 0x2013): "UTF-8 en dash decoded as Windows-1252",
+    _characters(0x00C2, 0x00A0): "UTF-8 non-breaking space decoded as Latin-1",
+    _characters(0x00C2, 0x00B7): "UTF-8 middle dot decoded as Latin-1",
+    _characters(0x00C3, 0x00A9): "UTF-8 accented character decoded as Latin-1",
+    _characters(0x00C3, 0x00A8): "UTF-8 accented character decoded as Latin-1",
+    _characters(0x00C3, 0x00AA): "UTF-8 accented character decoded as Latin-1",
+    _characters(0x00C3, 0x00B4): "UTF-8 accented character decoded as Latin-1",
+    _characters(0x00C3, 0x00BC): "UTF-8 accented character decoded as Latin-1",
 }
 
 
 def has_private_use_char(text: str) -> bool:
     """Private-use code points often appear after failed UTF-8/GBK recovery."""
-    return any("\ue000" <= char <= "\uf8ff" for char in text)
+    return any(chr(0xE000) <= char <= chr(0xF8FF) for char in text)
 
 
 def tracked_files() -> list[Path]:

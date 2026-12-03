@@ -75,7 +75,7 @@ def test_manual_universe_rejects_mixed_market_members():
     with pytest.raises(UniverseError, match="universe.memberMarketMismatch"):
         normalize_manual_members("USStock", [
             {"market": "USStock", "symbol": "AAPL"},
-            {"market": "Crypto", "symbol": "BTC/USDT"},
+            {"market": "CNStock", "symbol": "600519.SH"},
         ])
 
 
@@ -90,9 +90,9 @@ def test_manual_universe_rejects_mixed_market_type():
 
 
 def test_manual_universe_normalizes_members_for_its_market():
-    members = normalize_manual_members("Crypto", [{"symbol": "btc/usdt"}])
+    members = normalize_manual_members("CNStock", [{"symbol": "600519.sh"}])
 
-    assert [(item["market"], item["symbol"]) for item in members] == [("Crypto", "BTC/USDT")]
+    assert [(item["market"], item["symbol"]) for item in members] == [("CNStock", "600519.SH")]
 
 
 def test_delete_manual_removes_only_an_owned_editable_universe(monkeypatch):

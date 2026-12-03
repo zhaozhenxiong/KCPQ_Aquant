@@ -263,6 +263,21 @@ def test_factor_research_supports_every_registered_technical_factor():
             "close": close,
             "volume": 1000.0 + step * 3.0 + offset * 100.0,
         }, index=index)
+    from app.services.cn_reference_data import REFERENCE_FIELDS
+
+    for frame in frames.values():
+        for field in REFERENCE_FIELDS:
+            frame[field] = 1.0
+        frame.attrs["reference_timeline"] = [
+            {
+                "factor_id": field,
+                "value": 1.0,
+                "session_date": "2024-12-31",
+                "available_at": "2024-12-31T23:00:00+00:00",
+                "revision_id": "fixture",
+            }
+            for field in REFERENCE_FIELDS
+        ]
     engine = FactorResearchEngine()
     close_panel = engine._panel(frames, "close")
     timestamp = index[-1]

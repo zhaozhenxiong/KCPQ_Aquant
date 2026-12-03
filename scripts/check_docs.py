@@ -97,6 +97,8 @@ def clean_markdown_target(raw_target: str) -> str:
 
 
 def resolve_local_target(source: Path, raw_target: str) -> Path | None:
+    if "<%" in raw_target and "%>" in raw_target:
+        return None
     target = clean_markdown_target(raw_target)
     if not target or target.startswith(("#", "/", "\\")):
         return None

@@ -2,11 +2,11 @@ from app.data_sources import asia_stock_kline
 from app.data_sources.factory import DataSourceFactory
 
 
-def test_market_aliases_map_ashare_hshare_to_supported_sources():
+def test_market_aliases_map_to_supported_equity_sources():
     assert DataSourceFactory.normalize_market("AShare") == "CNStock"
     assert DataSourceFactory.normalize_market("a_share") == "CNStock"
-    assert DataSourceFactory.normalize_market("HShare") == "HKStock"
-    assert DataSourceFactory.normalize_market("hk") == "HKStock"
+    assert DataSourceFactory.normalize_market("USStock") == "USStock"
+    assert DataSourceFactory.normalize_market("us_stock") == "USStock"
 
 
 def test_factory_duplicate_failures_are_rate_limited(monkeypatch):

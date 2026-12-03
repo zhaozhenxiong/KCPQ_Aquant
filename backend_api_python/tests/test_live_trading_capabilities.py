@@ -18,9 +18,12 @@ def test_exchange_aliases_canonicalize():
     assert canonical_exchange_id("binance") == "binance"
 
 
-def test_policy_uses_capability_matrix():
-    for exchange_id, capability in CRYPTO_VENUE_CAPABILITIES.items():
-        assert allowed_market_types(exchange_id, "Crypto") == set(capability.market_types)
+def test_policy_keeps_retired_crypto_venues_outside_live_execution():
+    for exchange_id in CRYPTO_VENUE_CAPABILITIES:
+        assert allowed_market_types(exchange_id, "Crypto") == set()
+
+    for exchange_id in ("ibkr", "alpaca", "tiger", "webull"):
+        assert allowed_market_types(exchange_id, "USStock") == {"spot"}
 
 
 def test_market_type_filters():
