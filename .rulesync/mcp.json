@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "kcpq": {
+      "command": "quantdinger-mcp",
+      "env": {
+        "QUANTDINGER_BASE_URL": "http://127.0.0.1:15000",
+        "QUANTDINGER_AGENT_TOKEN": "qd_agent_REPLACE_ME"
+      }
+    }
+  }
+}

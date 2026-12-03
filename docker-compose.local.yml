@@ -1,0 +1,139 @@
+# KCPQ loopback-only local profile. Layer after docker-compose.build.yml.
+name: kcpq
+
+x-cn-market-environment: &cn-market-environment
+  KCPQ_CN_DATA_MODE: local
+  KCPQ_CN_DATA_PROFILE: production
+  KCPQ_CN_PRODUCTION_DB: /app/data/kcpq_cn_mainboard.db
+  KCPQ_CN_ACCEPTANCE_DB: /app/data/kcpq_cn_market.db
+  KCPQ_CN_DATA_DB: /app/data/kcpq_cn_market.db
+  KCPQ_CN_PRICE_ADJUST: ""
+  ENABLED_MARKETS: CNStock,USStock
+  RUNTIME_MARKET_DATA_ENABLED: "true"
+  RUNTIME_MARKET_SYNC_INTERVAL_SEC: "60"
+  RUNTIME_MARKET_HISTORY_DAYS: "400"
+  US_MARKET_DATA_LOCAL_FIRST: "true"
+
+services:
+  env-sync:
+    image: kcpq-backend:local
+    container_name: kcpq-env-sync
+  postgres:
+    container_name: kcpq-db
+    ports: !override
+      - "${KCPQ_DB_PORT:-127.0.0.1:15432}:5432"
+  redis:
+    container_name: kcpq-redis
+    ports: !override
+      - "${KCPQ_REDIS_BIND:-127.0.0.1:16379}:6379"
+  redis-jobs:
+    container_name: kcpq-redis-jobs
+  kafka:
+    container_name: kcpq-kafka
+    ports: !override
+      - "${KCPQ_KAFKA_PORT:-127.0.0.1:29093}:29092"
+  kafka-init:
+    image: kcpq-backend:local
+    container_name: kcpq-kafka-init
+  migration:
+    image: kcpq-backend:local
+    container_name: kcpq-migration
+
+  cn-data-init:
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    image: kcpq-backend:local
+    container_name: kcpq-cn-data-init
+    restart: "no"
+    command: ["python", "scripts/init_cn_data.py", "--demo", "--days", "160"]
+    depends_on:
+      env-sync:
+        condition: service_completed_successfully
+    volumes:
+      - backend_data:/app/data
+      - ./.env:/app/.env
+    environment:
+      KCPQ_CN_DATA_DB: /app/data/kcpq_cn_market.db
+      KCPQ_CN_DATA_MODE: local
+      KCPQ_DEMO_END_DATE: "${KCPQ_DEMO_END_DATE:-}"
+    networks:
+      - quantdinger-network
+
+  backend:
+    image: kcpq-backend:local
+    container_name: kcpq-backend
+    ports: !override
+      - "${KCPQ_BACKEND_PORT:-127.0.0.1:15000}:5000"
+    depends_on:
+      cn-data-init:
+        condition: service_completed_successfully
+    environment:
+      <<: *cn-market-environment
+      ENABLE_REGISTRATION: "false"
+      BROKER_ACCOUNTS_ENABLED: "false"
+      LIVE_TRADING_ENABLED: "false"
+      AGENT_LIVE_TRADING_ENABLED: "false"
+      MARKET_CATALOG_AUTO_SYNC: "false"
+      LOCAL_AUTO_LOGIN: "true"
+      BRAND_APP_NAME: "KCPQ"
+      BRAND_COPYRIGHT: "Copyright 2025-2026 KCPQ. All rights reserved."
+      BRAND_CONTACT_EMAIL: ""
+      BRAND_CONTACT_SUPPORT_URL: ""
+      BRAND_CONTACT_LIVE_CHAT_URL: ""
+      BRAND_SOCIAL_X: ""
+      BRAND_SOCIAL_DISCORD: ""
+      BRAND_SOCIAL_TELEGRAM: ""
+      BRAND_SOCIAL_YOUTUBE: ""
+      BRAND_LEGAL_USER_AGREEMENT_URL: ""
+      BRAND_LEGAL_PRIVACY_POLICY_URL: ""
+      MOBILE_APP_DOWNLOAD_URL: ""
+
+  kafka-audit-worker:
+    image: kcpq-backend:local
+    container_name: kcpq-kafka-audit-worker
+  scheduler-worker:
+    image: kcpq-backend:local
+    container_name: kcpq-scheduler-worker
+    environment: *cn-market-environment
+  celery-worker:
+    image: kcpq-backend:local
+    container_name: kcpq-celery-worker
+    environment: *cn-market-environment
+  celery-backtest-worker:
+    image: kcpq-backend:local
+    container_name: kcpq-celery-backtest-worker
+    depends_on:
+      cn-data-init:
+        condition: service_completed_successfully
+    environment: *cn-market-environment
+  celery-beat:
+    image: kcpq-backend:local
+    container_name: kcpq-celery-beat
+    environment: *cn-market-environment
+  strategy-evaluator-worker:
+    image: kcpq-backend:local
+    depends_on:
+      cn-data-init:
+        condition: service_completed_successfully
+    environment: *cn-market-environment
+  strategy-dispatcher-worker:
+    image: kcpq-backend:local
+    environment: *cn-market-environment
+  trading-worker:
+    image: kcpq-backend:local
+    environment: *cn-market-environment
+  frontend:
+    image: kcpq-frontend:local
+    container_name: kcpq-frontend
+    ports: !override
+      - "${KCPQ_FRONTEND_HOST:-127.0.0.1}:${KCPQ_FRONTEND_PORT:-18888}:80"
+  mobile:
+    image: kcpq-mobile:local
+    container_name: kcpq-mobile
+    ports: !override
+      - "${KCPQ_MOBILE_HOST:-127.0.0.1}:${KCPQ_MOBILE_PORT:-18889}:80"
+  mcp:
+    image: kcpq-mcp:local
+    container_name: kcpq-mcp

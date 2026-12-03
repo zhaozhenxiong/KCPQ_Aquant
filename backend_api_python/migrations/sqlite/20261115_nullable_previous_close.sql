@@ -1,0 +1,23 @@
+CREATE TABLE daily_bars_nullable (
+    symbol TEXT NOT NULL,
+    day TEXT NOT NULL,
+    time INTEGER NOT NULL,
+    open REAL NOT NULL,
+    high REAL NOT NULL,
+    low REAL NOT NULL,
+    close REAL NOT NULL,
+    volume REAL NOT NULL DEFAULT 0,
+    amount REAL NOT NULL DEFAULT 0,
+    previous_close REAL,
+    adjustment_factor REAL NOT NULL DEFAULT 1,
+    suspended INTEGER NOT NULL DEFAULT 0 CHECK (suspended IN (0, 1)),
+    is_st INTEGER NOT NULL DEFAULT 0 CHECK (is_st IN (0, 1)),
+    listing_day_index INTEGER,
+    source TEXT NOT NULL DEFAULT 'local',
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (symbol, day),
+    CHECK (open > 0 AND high > 0 AND low > 0 AND close > 0),
+    CHECK (high >= low),
+    CHECK (volume >= 0 AND amount >= 0),
+    CHECK (adjustment_factor > 0)
+);

@@ -1,0 +1,38 @@
+{
+  "appId": "com.quantdinger.mobile",
+  "appName": "KCPQ",
+  "webDir": "dist",
+  "server": {
+    "url": "https://m.quantdinger.com",
+    "androidScheme": "https",
+    "hostname": "localhost",
+    "iosScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "launchAutoHide": true,
+      "backgroundColor": "#000000",
+      "showSpinner": true,
+      "spinnerColor": "#f0b72a"
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#000000"
+    },
+    "Keyboard": {
+      "resize": "body",
+      "resizeOnFullScreen": true
+    }
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": true
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "preferredContentMode": "mobile",
+    "scrollEnabled": true
+  }
+}

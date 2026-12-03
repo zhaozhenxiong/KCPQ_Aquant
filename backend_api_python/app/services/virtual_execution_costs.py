@@ -1,0 +1,118 @@
+"""Deterministic execution-cost assumptions for signal-only virtual fills."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Mapping
+
+from app.services.live_trading.capabilities import canonical_exchange_id, normalize_market_type
+from app.services.cn_market import is_cn_stock_symbol
+
+
+VIRTUAL_SLIPPAGE_RATE = 0.0005
+VIRTUAL_COMMISSION_RATE = 0.0005
+
+
+@dataclass(frozen=True)
+class VirtualExecutionCostPolicy:
+    exchange_id: str
+    market_type: str
+    leverage: float
+    commission_rate: float
+    slippage_rate: float = VIRTUAL_SLIPPAGE_RATE
+    liquidity_role: str = "taker"
+    minimum_commission: float = 0.0
+    currency: str = "USDT"
+
+    def commission_for(self, *, quantity: float, fill_price: float) -> float:
+        notional = max(0.0, float(quantity or 0.0)) * max(0.0, float(fill_price or 0.0))
+        return notional * self.commission_rate
+
+    def slippage_quote_for(
+        self,
+        *,
+        quantity: float,
+        reference_price: float,
+        fill_price: float,
+    ) -> float:
+        return (
+            max(0.0, float(quantity or 0.0))
+            * abs(float(fill_price or 0.0) - float(reference_price or 0.0))
+        )
+
+
+def _first_text(*values: Any) -> str:
+    for value in values:
+        text = str(value or "").strip()
+        if text:
+            return text
+    return ""
+
+
+def _positive_float(*values: Any, default: float = 1.0) -> float:
+    for value in values:
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            continue
+        if number > 0:
+            return number
+    return float(default)
+
+
+def resolve_virtual_execution_cost_policy(
+    *,
+    payload: Mapping[str, Any] | None = None,
+    order_row: Mapping[str, Any] | None = None,
+    strategy: Mapping[str, Any] | None = None,
+    exchange_config: Mapping[str, Any] | None = None,
+    trading_config: Mapping[str, Any] | None = None,
+) -> VirtualExecutionCostPolicy:
+    payload = payload or {}
+    order_row = order_row or {}
+    strategy = strategy or {}
+    exchange_config = exchange_config or {}
+    trading_config = trading_config or {}
+    sizing = payload.get("sizing") if isinstance(payload.get("sizing"), Mapping) else {}
+
+    exchange_id = canonical_exchange_id(_first_text(
+        payload.get("exchange_id"),
+        order_row.get("exchange_id"),
+        trading_config.get("exchange_id"),
+        exchange_config.get("exchange_id"),
+    ))
+    market_type = normalize_market_type(_first_text(
+        payload.get("market_type"),
+        order_row.get("market_type"),
+        strategy.get("market_type"),
+        trading_config.get("market_type"),
+        exchange_config.get("market_type"),
+        "spot",
+    ))
+    leverage = _positive_float(
+        payload.get("leverage"),
+        sizing.get("leverage"),
+        strategy.get("leverage"),
+        trading_config.get("leverage"),
+        exchange_config.get("leverage"),
+        default=1.0,
+    )
+
+    symbol = _first_text(payload.get("symbol"), order_row.get("symbol"))
+    is_cn_stock = is_cn_stock_symbol(symbol)
+    return VirtualExecutionCostPolicy(
+        exchange_id="cn-local" if is_cn_stock else exchange_id,
+        market_type="spot" if is_cn_stock else market_type,
+        leverage=1.0 if is_cn_stock else leverage,
+        commission_rate=0.00025 if is_cn_stock else VIRTUAL_COMMISSION_RATE,
+        minimum_commission=5.0 if is_cn_stock else 0.0,
+        currency="CNY" if is_cn_stock else "USDT",
+    )
+
+
+__all__ = [
+    "VIRTUAL_COMMISSION_RATE",
+    "VIRTUAL_SLIPPAGE_RATE",
+    "VirtualExecutionCostPolicy",
+    "resolve_virtual_execution_cost_policy",
+]

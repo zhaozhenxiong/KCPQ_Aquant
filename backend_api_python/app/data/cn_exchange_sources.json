@@ -1,0 +1,8 @@
+{
+  "sources": {
+    "sse_mainboard": "https://query.sse.com.cn/sseQuery/commonQuery.do?sqlId=COMMON_SSE_CP_GPJCTPZ_GPLB_GP_L&pageHelp.pageSize=10000&STOCK_TYPE=1",
+    "szse_current": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1110&TABKEY=tab1&random=0.6935816432433362",
+    "szse_delisted": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1793_ssgs&TABKEY=tab2&random=0.6935816432433362"
+  },
+  "max_source_bytes": 4000000
+}
