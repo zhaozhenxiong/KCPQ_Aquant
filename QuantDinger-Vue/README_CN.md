@@ -124,7 +124,7 @@ docker compose -f docker-compose.ghcr.yml up -d
 前端镜像：
 
 ```text
-ghcr.io/openbyteinc/quantdinger-frontend
+ghcr.io/zhaozhenxiong/kcpq-frontend
 ```
 
 正式发布会生成完整语义化版本标签、主次版本别名以及 `latest`。使用 `IMAGE_TAG` 固定整套系统版本；只需要单独指定前端版本时，使用 `FRONTEND_TAG`。
@@ -137,14 +137,14 @@ ghcr.io/openbyteinc/quantdinger-frontend
 docker run -d --name quantdinger-frontend \
   -p 8888:80 \
   -e BACKEND_URL=http://host.docker.internal:5000 \
-  ghcr.io/openbyteinc/quantdinger-frontend:latest
+  ghcr.io/zhaozhenxiong/kcpq-frontend:latest
 ```
 
 容器启动时读取 `BACKEND_URL`，并用它配置 Nginx 的 `/api/` 代理。完整 Compose 中通常保持为 `http://backend:5000`。
 
 ### 镜像什么时候发布
 
-向本仓库 `main` 分支推送提交只会更新源码，**不会自动发布新的 GHCR 镜像**。以下情况才会运行多架构镜像发布流程：
+向本仓库 `main` 分支推送提交只会更新源码，**不会自动发布新的 GHCR 镜像**。KCPQ 根目录的 `.github/workflows/frontend-publish.yml` 工作流会在以下情况运行多架构镜像发布流程：
 
 - 推送符合 `v*` 的正式版本标签；或
 - 在 GitHub Actions 中手动运行 **Publish frontend image to GHCR**。
@@ -166,8 +166,8 @@ docker run -d --name quantdinger-frontend \
 ### 安装并启动
 
 ```bash
-git clone https://github.com/OpenByteInc/QuantDinger-Vue.git
-cd QuantDinger-Vue
+git clone https://github.com/zhaozhenxiong/KCPQ_Aquant.git
+cd KCPQ_Aquant/QuantDinger-Vue
 corepack enable
 pnpm install --frozen-lockfile
 pnpm run dev
@@ -270,7 +270,7 @@ pnpm run i18n:audit
 
 ```text
 QuantDinger-Vue/
-├── .github/workflows/       # 正式版本和 GHCR 镜像发布流程
+├── .github/workflows/       # 遗留嵌套工作流；实际发布使用 KCPQ 根目录工作流
 ├── deploy/                  # Nginx 与 Caddy 部署配置
 ├── public/                  # 静态资源、地图、robots.txt 和 HTML 外壳
 ├── scripts/                 # 多语言生成、翻译和编码检查脚本

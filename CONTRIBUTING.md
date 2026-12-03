@@ -128,9 +128,11 @@ runtime dependencies require an agreed RFC or scoped issue first.
 This repository contains:
 
 - `backend_api_python/`: Flask backend + strategy runtime
+- `QuantDinger-Vue/`: desktop Vue source
+- `QuantDinger-Mobile/`: mobile Vue/Capacitor source
 - `docker-compose.yml` / `docker-compose.ghcr.yml`: deployment stacks
 
-The web UI source lives in the separate private **QuantDinger-Vue** repo, which publishes `ghcr.io/openbyteinc/quantdinger-frontend` to GHCR on every `v*` tag — both Compose files pull that image directly.
+Root version tags run `docker-publish.yml`, `frontend-publish.yml`, and `mobile-publish.yml` to publish the signed KCPQ backend, frontend, and mobile images consumed by both Compose files.
 
 ### Backend (Python)
 
@@ -147,9 +149,9 @@ the backend runs directly on the host instead of through Docker Compose.
 
 ### Frontend
 
-The SPA lives in the private **QuantDinger-Vue** repo. Tagging a release there (`git tag vX.Y.Z && git push --tags`) triggers `.github/workflows/release-frontend.yml`, which builds a multi-arch image and pushes it to `ghcr.io/openbyteinc/quantdinger-frontend`. No frontend artefacts are committed here — pin the consumed tag via `IMAGE_TAG` (or `FRONTEND_TAG` for a per-side override) in a root-level `.env`.
+The SPA source is in `QuantDinger-Vue/`. Tagging this repository (`git tag vX.Y.Z && git push origin vX.Y.Z`) triggers `.github/workflows/frontend-publish.yml`, which builds a signed multi-arch image and pushes it to `ghcr.io/zhaozhenxiong/kcpq-frontend`. Pin the consumed tag via `IMAGE_TAG` (or `FRONTEND_TAG` for a per-side override) in a root-level `.env`.
 
-For local iteration without publishing, clone the Vue repo into `./QuantDinger-Vue/` (gitignored) and run `docker compose -f docker-compose.yml -f docker-compose.build.yml up --build` — see **DEVELOPMENT.md → Building frontend from local source**.
+For local iteration without publishing, run `docker compose -f docker-compose.yml -f docker-compose.build.yml up --build` — see **DEVELOPMENT.md → Building frontend from local source**.
 
 ---
 

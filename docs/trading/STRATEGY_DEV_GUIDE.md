@@ -1099,7 +1099,13 @@ Allowed import roots are <code>numpy</code>, <code>pandas</code>, <code>math</co
 
 ### System preset strategy templates
 
-The system preset catalog contains eight CTA templates and four portfolio templates. The one-way dual-moving-average template uses <code>system_seed version=12</code>; the other templates remain at version 11. Presets are examples and the executable baseline for the current recommended Strategy API V2 contract.
+The original system preset catalog contains eight CTA templates and four portfolio templates. The one-way dual-moving-average template uses <code>system_seed version=12</code>; the other original templates remain at version 11. KCPQ registers a separate, idempotently upgraded catalog of 25 research-only Strategy API V2 templates adapted from <a href="https://github.com/zhaozhenxiong/KNN_Hyper_quantum">KNN_Hyper_quantum</a> commit <code>52add50a40bab6a70de51884da3f80349bdeedaa</code>: 16 rule strategies, three weighted combinations, five signal experts, and one cross-sectional KNN core.
+
+New portfolio drafts request <code>strategy_v2_kh_knn60_multimodal40</code> from the backend catalog by default. The blank-draft action still produces empty source, and existing or AI-supplied source is never replaced by this initial selection. The default core uses a fixed ten-stock CNStock research pool and a CSI 300 benchmark; the pool is not represented as point-in-time index membership.
+
+The default preserves causal KNN training and calibration: ADX/MFI/volume-change features, 12 neighbors, at least 20 same-state samples, a 2,000-sample cap, initial-training-set scaling, and labels whose exit date is strictly before the signal date. The upstream 60/40 decision-rank blend accepts calibrated multimodal predictions, but KCPQ does not ship trained multimodal predictions, a model registry, or a CUDA inference service for this template. The executable default therefore reports and applies a 100% KNN fallback; it does not claim to run the complete external GPU workflow. Entry signals execute at the next open and the holding clock targets the T+6 open, subject to actual fills and A-share order constraints.
+
+These templates are research examples, not return evidence or automatic champion promotion. Validate the selected data range, candidate availability, rejected orders, transaction costs, drawdowns, and out-of-sample behavior before any strategy decision.
 
 Every system preset must satisfy these rules:
 

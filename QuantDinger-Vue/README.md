@@ -124,7 +124,7 @@ docker compose -f docker-compose.ghcr.yml up -d
 Published frontend image:
 
 ```text
-ghcr.io/openbyteinc/quantdinger-frontend
+ghcr.io/zhaozhenxiong/kcpq-frontend
 ```
 
 Release tags include the full semantic version, major/minor aliases, and `latest`. Pin the complete stack with `IMAGE_TAG`, or set `FRONTEND_TAG` when only the frontend should use a different image tag.
@@ -137,14 +137,14 @@ Use this only when a compatible backend is already available:
 docker run -d --name quantdinger-frontend \
   -p 8888:80 \
   -e BACKEND_URL=http://host.docker.internal:5000 \
-  ghcr.io/openbyteinc/quantdinger-frontend:latest
+  ghcr.io/zhaozhenxiong/kcpq-frontend:latest
 ```
 
 `BACKEND_URL` is read at container startup and controls the Nginx `/api/` proxy. In the full Compose stack it normally remains `http://backend:5000`.
 
 ### Understand when images are published
 
-Pushing a commit to this repository's `main` branch updates source code, but it does **not** publish a new GHCR image by itself. The release workflow publishes a multi-architecture image when:
+Pushing a commit to this repository's `main` branch updates source code, but it does **not** publish a new GHCR image by itself. The root KCPQ workflow `.github/workflows/frontend-publish.yml` publishes a multi-architecture image when:
 
 - a `v*` release tag is pushed; or
 - **Publish frontend image to GHCR** is started manually from GitHub Actions.
@@ -166,8 +166,8 @@ Use `pnpm` with the committed `pnpm-lock.yaml`. `package-lock.json` is intention
 ### Install and start
 
 ```bash
-git clone https://github.com/OpenByteInc/QuantDinger-Vue.git
-cd QuantDinger-Vue
+git clone https://github.com/zhaozhenxiong/KCPQ_Aquant.git
+cd KCPQ_Aquant/QuantDinger-Vue
 corepack enable
 pnpm install --frozen-lockfile
 pnpm run dev
@@ -270,7 +270,7 @@ The `lint` and `lint:css` commands modify files. Use their non-fixing equivalent
 
 ```text
 QuantDinger-Vue/
-├── .github/workflows/       # Tagged release and GHCR image workflow
+├── .github/workflows/       # Legacy nested workflow; publishing runs from the KCPQ root
 ├── deploy/                  # Nginx and Caddy deployment configuration
 ├── public/                  # Static assets, maps, robots.txt, and HTML shell
 ├── scripts/                 # Locale generation, translation, and encoding audits

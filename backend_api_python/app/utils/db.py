@@ -119,6 +119,10 @@ def _resolve_strategy_templates_sql_path() -> Path:
     return Path(__file__).resolve().parent.parent.parent / 'migrations' / 'strategy_v2_templates.sql'
 
 
+def _resolve_knn_hyper_strategy_templates_sql_path() -> Path:
+    return Path(__file__).resolve().parent.parent.parent / 'migrations' / 'knn_hyper_strategy_templates.sql'
+
+
 def _resolve_logical_market_assets_sql_path() -> Path:
     return Path(__file__).resolve().parent.parent.parent / 'migrations' / '20261105_logical_market_assets.sql'
 
@@ -312,6 +316,7 @@ def _apply_init_sql(logger, *, strict: bool = False):
     try:
         symbols_sql = _resolve_market_symbols_sql_path()
         templates_sql = _resolve_strategy_templates_sql_path()
+        knn_hyper_templates_sql = _resolve_knn_hyper_strategy_templates_sql_path()
         logical_assets_sql = _resolve_logical_market_assets_sql_path()
         with get_db_connection() as conn:
             cur = conn.cursor()
@@ -497,6 +502,12 @@ def _apply_init_sql(logger, *, strict: bool = False):
                 path=templates_sql,
                 baseline_table="qd_script_templates",
                 baseline_min_rows=1,
+            )
+            _apply_migration_component(
+                conn,
+                logger,
+                name="knn-hyper-strategy-templates",
+                path=knn_hyper_templates_sql,
             )
         logger.info("Database bootstrap components are current")
         _migration_progress("all components complete")

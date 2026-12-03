@@ -2,8 +2,8 @@ name: Publish backend image to GHCR
 
 # Build and publish the backend image to GitHub Container Registry, then
 # (for v* tags only) cut a GitHub Release with the auto-generated changelog.
-# The frontend image is built and released independently by the private
-# QuantDinger-Vue repo (see its release-frontend.yml).
+# The frontend-publish.yml and mobile-publish.yml root workflows publish the
+# other KCPQ images for the same tag.
 #
 # Triggers:
 #   - push of a version tag matching `v*` (e.g. v5.0.1) → publishes

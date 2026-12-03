@@ -710,6 +710,7 @@ import {
 } from '@/api/strategy'
 
 const EMPTY_DRAFT_CODE = ''
+const DEFAULT_STRATEGY_TEMPLATE_KEY = 'strategy_v2_kh_knn60_multimodal40'
 const createDefaultRunConfig = () => ({
   market_category: 'CNStock',
   asset_id: 0,
@@ -745,13 +746,13 @@ export default {
       strategySourceDropdownVisible: false,
       currentSourceId: null,
       currentSource: null,
-      currentAssetType: 'script',
+      currentAssetType: 'portfolio_strategy',
       scriptCode: EMPTY_DRAFT_CODE,
       scriptCodeHidden: false,
       scriptTemplateKey: '',
       scriptTemplateParams: {},
       scriptParamSchema: {},
-      editorInitialTemplateKey: '',
+      editorInitialTemplateKey: DEFAULT_STRATEGY_TEMPLATE_KEY,
       editorKeySeed: 0,
       scriptVerified: false,
       savingScript: false,
@@ -1931,7 +1932,9 @@ export default {
       this.scriptTemplateKey = ''
       this.scriptTemplateParams = {}
       this.scriptParamSchema = {}
-      this.editorInitialTemplateKey = ''
+      this.editorInitialTemplateKey = this.currentAssetType === 'portfolio_strategy'
+        ? DEFAULT_STRATEGY_TEMPLATE_KEY
+        : ''
       this.scriptVerified = false
       this.runConfig = {
         ...createDefaultRunConfig(),

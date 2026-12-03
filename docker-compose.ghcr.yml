@@ -22,8 +22,8 @@
 #   BACKEND_TAG     - per-side override: pins backend only  (default: $IMAGE_TAG)
 #   FRONTEND_TAG    - per-side override: pins frontend only (default: $IMAGE_TAG)
 #   BACKEND_IMAGE   - backend image path  (default: ghcr.io/zhaozhenxiong/kcpq-backend)
-#   FRONTEND_IMAGE  - frontend image path (default: ghcr.io/openbyteinc/quantdinger-frontend)
-#   MOBILE_IMAGE    - mobile H5 image path (default: ghcr.io/openbyteinc/quantdinger-mobile)
+#   FRONTEND_IMAGE  - frontend image path (default: ghcr.io/zhaozhenxiong/kcpq-frontend)
+#   MOBILE_IMAGE    - mobile H5 image path (default: ghcr.io/zhaozhenxiong/kcpq-mobile)
 #   IMAGE_PREFIX    - postgres/redis registry prefix (e.g. docker.m.daocloud.io/library/)
 #   TRADING_DB_POOL_MAX - trading-worker pool limit (default: 32)
 #   PG_MAX_CONNECTIONS  - PostgreSQL server limit (default: 150)
@@ -636,7 +636,7 @@ services:
 
   frontend:
     # Tag resolution: FRONTEND_TAG > IMAGE_TAG > latest. See header comment.
-    image: ${FRONTEND_IMAGE:-ghcr.io/openbyteinc/quantdinger-frontend}:${FRONTEND_TAG:-${IMAGE_TAG:-latest}}
+    image: ${FRONTEND_IMAGE:-ghcr.io/zhaozhenxiong/kcpq-frontend}:${FRONTEND_TAG:-${IMAGE_TAG:-latest}}
     pull_policy: always
     container_name: quantdinger-frontend
     restart: unless-stopped
@@ -657,7 +657,7 @@ services:
 
   mobile:
     # Tag resolution: MOBILE_TAG > IMAGE_TAG > latest. See header comment.
-    image: ${MOBILE_IMAGE:-ghcr.io/openbyteinc/quantdinger-mobile}:${MOBILE_TAG:-${IMAGE_TAG:-latest}}
+    image: ${MOBILE_IMAGE:-ghcr.io/zhaozhenxiong/kcpq-mobile}:${MOBILE_TAG:-${IMAGE_TAG:-latest}}
     pull_policy: always
     container_name: quantdinger-mobile
     restart: unless-stopped

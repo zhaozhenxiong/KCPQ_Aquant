@@ -6,7 +6,7 @@
 |------|---------|-------|
 | Docker & Docker Compose | 20+ | required for the default setup |
 | Python | 3.10+ | only if running backend outside Docker |
-| Node.js | 22 LTS | only if you maintain the private QuantDinger-Vue or mobile source repos |
+| Node.js | 22 LTS | desktop and mobile source tests/builds |
 
 ## Quick Start (Docker)
 
@@ -53,7 +53,7 @@ quantdinger/
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── docs/                        # Changelog, architecture notes
-├── docker-compose.yml           # frontend service pulls ghcr.io/.../quantdinger-frontend
+├── docker-compose.yml           # frontend service pulls ghcr.io/.../kcpq-frontend
 ├── docker-compose.ghcr.yml      # backend, frontend, and mobile pulled from GHCR (zero-clone deploy)
 └── README.md
 ```
@@ -71,23 +71,21 @@ python run.py
 
 The dev server starts on `http://localhost:5000` with auto-reload.
 
-## Frontend (private Vue repository)
+## Frontend and mobile source
 
-The open-source tree **does not** contain Vue source or build artefacts. UI work happens in the private **QuantDinger-Vue** repo. Releases are fully automated:
+The repository contains the desktop source in `QuantDinger-Vue/` and the mobile source in `QuantDinger-Mobile/`. A root version tag runs three independent release workflows:
 
-```bash
-# In QuantDinger-Vue
-git tag v5.0.1
-git push origin v5.0.1
-```
+- `docker-publish.yml` publishes `ghcr.io/zhaozhenxiong/kcpq-backend`.
+- `frontend-publish.yml` publishes `ghcr.io/zhaozhenxiong/kcpq-frontend`.
+- `mobile-publish.yml` publishes `ghcr.io/zhaozhenxiong/kcpq-mobile`.
 
-The `release-frontend.yml` workflow there builds `linux/amd64 + linux/arm64` images via buildx and pushes them to `ghcr.io/openbyteinc/quantdinger-frontend`, tagged with the semver value, `{major}.{minor}`, and `latest`.
+Each workflow builds `linux/amd64 + linux/arm64` images with Buildx, pushes semantic-version aliases and `latest`, and signs the image digest with Cosign keyless signing. Frontend and mobile static bundles use distinct `kcpq-frontend-dist.tar.gz` and `kcpq-mobile-dist.tar.gz` Release asset names, with adjacent SHA-256 files.
 
-This repo's `docker-compose.yml` (and `docker-compose.ghcr.yml`) references that image by default. To pin a version while testing:
+Both Compose files reference these images by default. To pin a version while testing:
 
 ```bash
 # Project-root .env (sibling of docker-compose.yml)
-# Common: bump both sides together
+# Common: bump all three sides together
 echo "IMAGE_TAG=5.0.1" >> .env
 
 # Or pin only frontend (testing a UI hotfix against stable backend)
@@ -97,25 +95,15 @@ docker compose pull frontend
 docker compose up -d frontend
 ```
 
-Resolution order: `FRONTEND_TAG` (or `BACKEND_TAG`) → `IMAGE_TAG` → `latest`.
+Resolution order: `FRONTEND_TAG` (or `BACKEND_TAG` / `MOBILE_TAG`) → `IMAGE_TAG` → `latest`.
 
-The container reads `BACKEND_URL` at start time and substitutes it into the nginx config via the official `nginx:alpine` envsubst hook, so the same image works for compose, Railway, and direct `docker run`.
+The containers read `BACKEND_URL` at start time and substitute it into the nginx config via the official `nginx:alpine` envsubst hook, so the same images work for Compose and direct `docker run`.
 
 ### Building frontend from local source
 
-For iterating on Vue source (theme tweaks, debugging, customised UI), drop the source into the gitignored `./QuantDinger-Vue/` slot at the repo root and layer the `docker-compose.build.yml` override on top. The main `docker-compose.yml` only declares `image:` for frontend (so users who only pull never need the directory to exist); the override file adds the `build:` block:
+Layer the `docker-compose.build.yml` override on top to build the tracked `./QuantDinger-Vue/` source. The main `docker-compose.yml` only declares `image:` for frontend; the override adds the `build:` block:
 
 ```bash
-# Expected layout — clone QuantDinger-Vue into ./QuantDinger-Vue/ at this repo root:
-#   QuantDinger/
-#     QuantDinger-Vue/                <- gitignored; clone goes here
-#     backend_api_python/
-#     docker-compose.yml
-#     docker-compose.build.yml        <- enables local frontend build
-
-git clone https://github.com/OpenByteInc/QuantDinger-Vue.git QuantDinger-Vue
-
-# Build frontend from ./QuantDinger-Vue, pull everything else:
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 
 # Rebuild after editing Vue source:
@@ -129,10 +117,10 @@ Tip: drop `COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml` into your r
 
 Key behaviour:
 
-- **Without the override**: Compose pulls `ghcr.io/.../quantdinger-frontend:<tag>` as usual; `./QuantDinger-Vue/` does not need to exist.
+- **Without the override**: Compose pulls `ghcr.io/zhaozhenxiong/kcpq-frontend:<tag>` as usual; the local source directory is not used for the image build.
 - **With the override**: Compose builds from `./QuantDinger-Vue/` (or `FRONTEND_SRC_PATH` if set) and tags the result with whatever `FRONTEND_TAG` / `IMAGE_TAG` resolves to. The locally built image then satisfies plain `docker compose up` for subsequent runs until you `docker compose pull frontend` to overwrite it.
 
-Source path override (keep the Vue clone somewhere else than `./QuantDinger-Vue/`):
+Source path override:
 
 ```bash
 FRONTEND_SRC_PATH=/abs/path/to/QuantDinger-Vue \

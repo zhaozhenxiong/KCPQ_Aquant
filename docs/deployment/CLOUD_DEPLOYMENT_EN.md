@@ -500,8 +500,8 @@ If GHCR images fail:
 
 ```bash
 docker pull ghcr.io/zhaozhenxiong/kcpq-backend:latest
-docker pull ghcr.io/openbyteinc/quantdinger-frontend:latest
-docker pull ghcr.io/openbyteinc/quantdinger-mobile:latest
+docker pull ghcr.io/zhaozhenxiong/kcpq-frontend:latest
+docker pull ghcr.io/zhaozhenxiong/kcpq-mobile:latest
 ```
 
 Common causes include network blocks, private package visibility, or a pinned tag that does not exist.

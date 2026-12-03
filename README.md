@@ -56,6 +56,8 @@ A rollout profile-routing pause, maintenance-wakeup backlog and **1,818 historic
 - Authenticated local-data APIs for coverage and gaps, synthetic initialization, source-labeled daily/minute CSV import, K-line reads, dated market observations, and durable AKShare import jobs. Writes require an administrator.
 - Deterministic synthetic samples for `600519.SH`, `000001.SZ`, and `830799.BJ`. These samples are **not historical market data**.
 - Strategy V2 backtests with A-share T+1 sellable quantity, long-only targets, board-aware buy quantities, odd-lot full sales, cash limits, minimum commission, sell-side stamp duty, transfer fees, and slippage.
+- Twenty-five research-only templates adapted from [`KNN_Hyper_quantum`](https://github.com/zhaozhenxiong/KNN_Hyper_quantum) commit `52add50a40bab6a70de51884da3f80349bdeedaa`: 16 rule strategies, three weighted combinations, five signal experts, and the default `knn60_multimodal40` cross-sectional KNN core. New portfolio drafts load this default through the backend template catalog; a blank draft remains available.
+- The default core uses a fixed ten-stock CNStock research pool, not a point-in-time CSI 300 membership claim. It ranks calibrated KNN predictions causally and targets next-open entry and T+6-open exit. No trained multimodal predictions or CUDA service are shipped, so the default explicitly falls back to 100% KNN rather than claiming the full 60/40 multimodal engine is running.
 - Raw execution prices and explicit price-adjustment provenance. Content-addressed market, fundamental and v4 reference snapshots retain market metadata, values, input hashes and revision provenance.
 - A-share signal virtual accounts with CNY cash accounting, T+1 sellable quantity, long-only order validation, board-aware quantities, and A-share fees.
 - Shared observation-time, source, suspension, and directional price-limit checks for initial orders and pending-order matching. Account, position, fee, and fill writes use a PostgreSQL transaction with idempotent replay.
@@ -64,7 +66,7 @@ A rollout profile-routing pause, maintenance-wakeup backlog and **1,818 historic
 - Trading-worker-owned intraday schedules on closed daily data, with persisted strategy state and purchase-date recovery.
 - Local auto-login that still issues real JWTs and enforces database roles, loopback/proxy checks, and endpoint permissions.
 - Independent local Compose names and volumes so KCPQ does not reuse the original QuantDinger containers or data.
-- Version-tag releases publish a signed multi-architecture backend image at `ghcr.io/zhaozhenxiong/kcpq-backend`, which is the default backend in `docker-compose.ghcr.yml`. The frontend and mobile defaults in that file remain upstream QuantDinger images; the root release workflow does not publish KCPQ replacements for them.
+- Version-tag releases use the root GitHub Actions workflows to publish signed multi-architecture backend, desktop frontend, and mobile H5 images at `ghcr.io/zhaozhenxiong/kcpq-backend`, `ghcr.io/zhaozhenxiong/kcpq-frontend`, and `ghcr.io/zhaozhenxiong/kcpq-mobile`. Both Compose files use these KCPQ packages by default.
 - A desktop local-data administration page with English and Chinese text.
 - Desktop and mobile defaults for `CNStock`, `600519.SH`, daily bars and CNY spot context, plus US-equity watchlists, charts and research. AI Research filters restored watchlist entries to the enabled CN/US markets.
 

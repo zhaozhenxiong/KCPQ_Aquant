@@ -481,8 +481,8 @@ docker compose -f docker-compose.ghcr.yml pull
 
 ```bash
 docker pull ghcr.io/zhaozhenxiong/kcpq-backend:latest
-docker pull ghcr.io/openbyteinc/quantdinger-frontend:latest
-docker pull ghcr.io/openbyteinc/quantdinger-mobile:latest
+docker pull ghcr.io/zhaozhenxiong/kcpq-frontend:latest
+docker pull ghcr.io/zhaozhenxiong/kcpq-mobile:latest
 ```
 
 常见原因包括网络阻断、包可见性不是 public、或者固定的 tag 不存在。
